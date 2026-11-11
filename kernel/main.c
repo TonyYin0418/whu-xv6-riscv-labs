@@ -13,7 +13,10 @@ main()
   if(cpuid() == 0){
     uartinit();
     printfinit();
-    printf("cpu %d is booting!\n", cpuid());
+    kinit();         // physical page allocator
+    kvminit();       // create kernel page table
+    kvminithart();   // turn on paging
+    printf("cpu %d is booting!\n", cpuid());  // 开启分页后还能输出，说明页表没问题
     // 启动屏障：CPU0 先发布共享初始化结果，其它 CPU 等待后再使用；
     // volatile 防止等待循环被优化，两侧内存屏障保证访问顺序。
     __sync_synchronize();
@@ -22,6 +25,7 @@ main()
     while(started == 0)
       ;
     __sync_synchronize();
+    kvminithart();   // turn on paging
     printf("cpu %d is booting!\n", cpuid());
   }
   while(1)
