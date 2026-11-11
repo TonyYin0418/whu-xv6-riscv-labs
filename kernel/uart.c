@@ -87,3 +87,33 @@ uartputc_sync(int c)
 
   pop_off();
 }
+
+// read one input character from the UART.
+// return -1 if none is waiting.
+int
+uartgetc(void)
+{
+  if(ReadReg(LSR) & 0x01){
+    // input data is ready.
+    return ReadReg(RHR);
+  } else {
+    return -1;
+  }
+}
+
+// handle a uart interrupt, raised because input has
+// arrived, or the uart is ready for more output, or
+// both. called from devintr().
+void
+uartintr(void)
+{
+  ReadReg(ISR); // acknowledge the interrupt
+
+  // read and process incoming characters.
+  while(1){
+    int c = uartgetc();
+    if(c == -1)
+      break;
+    uartputc_sync(c);  // 没有 console，收到的字符直接回显
+  }
+}
