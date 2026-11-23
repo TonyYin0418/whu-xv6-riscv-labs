@@ -12,11 +12,10 @@ SECTIONS
   .text : {
     *(.text .text.*)
     . = ALIGN(0x1000);
-    /* 暂时没有 trampoline，下面几行先注释掉 */
-    /* _trampoline = .; */
-    /* *(trampsec) */
-    /* . = ALIGN(0x1000); */
-    /* ASSERT(. - _trampoline == 0x1000, "error: trampoline larger than one page"); */
+    _trampoline = .;
+    *(trampsec)
+    . = ALIGN(0x1000);
+    ASSERT(. - _trampoline == 0x1000, "error: trampoline larger than one page");
     PROVIDE(etext = .);
   }
 

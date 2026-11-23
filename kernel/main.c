@@ -16,6 +16,7 @@ main()
     kinit();         // physical page allocator
     kvminit();       // create kernel page table
     kvminithart();   // turn on paging
+    procinit();      // set up the first process's kernel stack address
     printf("cpu %d is booting!\n", cpuid());  // 开启分页后还能输出，说明页表没问题
     trapinit();      // trap vectors
     trapinithart();  // install kernel trap vector
@@ -25,6 +26,8 @@ main()
     // volatile 防止等待循环被优化，两侧内存屏障保证访问顺序。
     __sync_synchronize();
     started = 1;
+    // 先放行其它 CPU，再进入不会返回的首进程。
+    userinit();
   } else {
     while(started == 0)
       ;

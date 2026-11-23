@@ -14,7 +14,9 @@ OBJS = \
   $K/proc.o \
   $K/trap.o \
   $K/kernelvec.o \
-  $K/plic.o
+  $K/plic.o \
+  $K/trampoline.o \
+  $K/swtch.o
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin

@@ -62,6 +62,9 @@ int             strlen(const char*);
 int             strncmp(const char*, const char*, uint);
 char*           strncpy(char*, const char*, int);
 
+// swtch.S
+void            swtch(struct context*, struct context*);
+
 // trap.c
 extern uint     ticks;
 void            trapinit(void);
