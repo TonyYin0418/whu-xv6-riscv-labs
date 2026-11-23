@@ -14,4 +14,6 @@ kernelmemfs
 mkfs
 kernel/kernel
 user/usys.S
+/user/initcode.bin
+/user/initcode.txt
 .gdbinit

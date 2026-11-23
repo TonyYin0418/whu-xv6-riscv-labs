@@ -16,7 +16,9 @@ OBJS = \
   $K/kernelvec.o \
   $K/plic.o \
   $K/trampoline.o \
-  $K/swtch.o
+  $K/swtch.o \
+  $K/syscall.o \
+  $K/sysproc.o
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin
@@ -81,7 +83,7 @@ $K/kernel: $(OBJS) $K/kernel.ld
 clean:
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
-	$K/kernel .gdbinit
+	$K/kernel .gdbinit user/usys.S user/initcode.out user/initcode.bin user/initcode.txt
 
 # try to generate a unique GDB port
 GDBPORT = $(shell expr `id -u` % 5000 + 25000)

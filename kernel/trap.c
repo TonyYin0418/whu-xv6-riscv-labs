@@ -49,10 +49,15 @@ usertrap(void)
   p->trapframe->epc = r_sepc();
 
   if(r_scause() == 8){
-    printf("get a syscall from proc %d\n", p->pid);
-    // sepc 指向 ecall 本身；加 4 避免 sret 后再次执行同一条 ecall。
+    // sepc points to the ecall instruction,
+    // but we want to return to the next instruction.
     p->trapframe->epc += 4;
+
+    // an interrupt will change sepc, scause, and sstatus,
+    // so enable only now that we're done with those registers.
     intr_on();
+
+    syscall();
   } else if(devintr() == 0){
     printf("usertrap: scause=0x%lx sepc=0x%lx stval=0x%lx\n",
            r_scause(), r_sepc(), r_stval());

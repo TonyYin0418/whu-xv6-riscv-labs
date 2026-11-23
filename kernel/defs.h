@@ -65,6 +65,14 @@ char*           strncpy(char*, const char*, int);
 // swtch.S
 void            swtch(struct context*, struct context*);
 
+// syscall.c
+void            argint(int, int*);
+void            argaddr(int, uint64*);
+int             argstr(int, char*, int);
+int             fetchaddr(uint64, uint64*);
+int             fetchstr(uint64, char*, int);
+void            syscall(void);
+
 // trap.c
 extern uint     ticks;
 void            trapinit(void);
@@ -103,3 +111,6 @@ void            plicinit(void);
 void            plicinithart(void);
 int             plic_claim(void);
 void            plic_complete(int);
+
+// number of elements in fixed-size array
+#define NELEM(x) (sizeof(x)/sizeof((x)[0]))
