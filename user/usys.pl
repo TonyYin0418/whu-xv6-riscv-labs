@@ -16,3 +16,11 @@ sub entry {
 }
 
 entry("sbrk");
+entry("fork");
+entry("exit");
+entry("wait");
+entry("kill");
+entry("getpid");
+entry("sleep");
+entry("uptime");
+entry("write");

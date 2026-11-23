@@ -18,7 +18,9 @@ OBJS = \
   $K/trampoline.o \
   $K/swtch.o \
   $K/syscall.o \
-  $K/sysproc.o
+  $K/sysproc.o \
+  $K/sysfile.o \
+  $K/console.o
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin

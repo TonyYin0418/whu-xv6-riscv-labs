@@ -36,6 +36,8 @@ trapinithart(void)
 void
 usertrap(void)
 {
+  int which_dev = 0;
+
   if((r_sstatus() & SSTATUS_SPP) != 0)
     panic("usertrap: not from user mode");
 
@@ -49,6 +51,11 @@ usertrap(void)
   p->trapframe->epc = r_sepc();
 
   if(r_scause() == 8){
+    // system call
+
+    if(killed(p))
+      exit(-1);
+
     // sepc points to the ecall instruction,
     // but we want to return to the next instruction.
     p->trapframe->epc += 4;
@@ -58,11 +65,20 @@ usertrap(void)
     intr_on();
 
     syscall();
-  } else if(devintr() == 0){
-    printf("usertrap: scause=0x%lx sepc=0x%lx stval=0x%lx\n",
-           r_scause(), r_sepc(), r_stval());
-    panic("usertrap");
+  } else if((which_dev = devintr()) != 0){
+    // ok
+  } else {
+    printf("usertrap(): unexpected scause 0x%lx pid=%d\n", r_scause(), p->pid);
+    printf("            sepc=0x%lx stval=0x%lx\n", r_sepc(), r_stval());
+    setkilled(p);
   }
+
+  if(killed(p))
+    exit(-1);
+
+  // 定时器只记账和唤醒。返回用户态前才让出当前进程的 CPU。
+  if(which_dev == 2)
+    yield();
 
   usertrapret();
 }
@@ -135,7 +151,11 @@ kerneltrap()
     panic("kerneltrap");
   }
 
-  // restore trap registers for use by kernelvec.S's sepc instruction.
+  // 定时器也可能打断系统调用。只有在进程上下文中才可抢占。
+  if(which_dev == 2 && myproc() != 0)
+    yield();
+
+  // restore trap registers for use by kernelvec.S's sret instruction.
   w_sepc(sepc);
   w_sstatus(sstatus);
 }
@@ -149,6 +169,7 @@ clockintr()
     ticks++;
     if(ticks % 30 == 0)  // 每 30 次中断（约 3 秒）输出一个 T
       printf("T");
+    wakeup(&ticks);
     release(&tickslock);
   }
 
