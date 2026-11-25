@@ -20,17 +20,23 @@ initcode.txt: initcode.out initcode.bin
 initcode.bin: initcode.out
 	$(OBJCOPY) -O binary -j .text $< $@
 
-initcode.out: initcode.o usys.o user.ld
-	$(LD) -z max-page-size=4096 -T user.ld -o $@ initcode.o usys.o
+# 首进程需要单独的编译选项，避免与根 Makefile 的用户库目标共用对象。
+INIT_OBJS = initcode.o initcode-usys.o initcode-printf.o
+
+initcode.out: $(INIT_OBJS) user.ld
+	$(LD) -z max-page-size=4096 -T user.ld -o $@ $(INIT_OBJS)
 
 usys.S: usys.pl
 	perl $< > $@
 
 # make 的默认 .S 规则不使用 CFLAGS。
-usys.o: usys.S
+initcode-usys.o: usys.S
 	$(CC) $(CFLAGS) -c $< -o $@
 
--include *.d
+initcode-printf.o: printf.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+-include $(INIT_OBJS:.o=.d)
 
 clean:
-	$(RM) initcode.o initcode.d usys.S usys.o usys.d initcode.out initcode.bin initcode.txt
+	$(RM) $(INIT_OBJS) $(INIT_OBJS:.o=.d) usys.S initcode.out initcode.bin initcode.txt

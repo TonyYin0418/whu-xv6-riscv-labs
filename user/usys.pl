@@ -24,3 +24,4 @@ entry("getpid");
 entry("sleep");
 entry("uptime");
 entry("write");
+entry("exec");

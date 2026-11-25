@@ -1,4 +1,5 @@
 K=kernel
+U=user
 
 # entry.o 必须放在第一个，保证 _entry 位于 0x80000000
 OBJS = \
@@ -23,7 +24,10 @@ OBJS = \
   $K/console.o \
   $K/bio.o \
   $K/sleeplock.o \
-  $K/virtio_disk.o
+  $K/virtio_disk.o \
+  $K/log.o \
+  $K/fs.o \
+  $K/exec.o
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin
@@ -83,21 +87,38 @@ $K/kernel: $(OBJS) $K/kernel.ld
 	$(OBJDUMP) -S $K/kernel > $K/kernel.asm
 	$(OBJDUMP) -t $K/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $K/kernel.sym
 
--include kernel/*.d
+ULIB = $U/usys.o $U/printf.o $U/umalloc.o
+
+_%: %.o $(ULIB) $U/user.ld
+	$(LD) $(LDFLAGS) -T $U/user.ld -o $@ $< $(ULIB)
+	$(OBJDUMP) -S $@ > $*.asm
+	$(OBJDUMP) -t $@ | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $*.sym
+
+$U/usys.S: $U/usys.pl
+	perl $< > $@
+
+$U/usys.o: $U/usys.S
+	$(CC) $(CFLAGS) -c $< -o $@
+
+.PRECIOUS: %.o
+
+UPROGS = $U/_execchild1 $U/_execchild2
+
+-include kernel/*.d $(ULIB:.o=.d) $(patsubst $U/_%,$U/%.d,$(UPROGS))
 
 mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h $K/stat.h $K/types.h
 	$(CC_FOR_BUILD) -Werror -Wall -I. -o $@ $<
 
 CC_FOR_BUILD ?= cc
 
-fs.img: mkfs/mkfs README
-	mkfs/mkfs $@ README
+fs.img: mkfs/mkfs README $(UPROGS)
+	mkfs/mkfs $@ README $(UPROGS)
 
 clean:
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
 	$K/kernel .gdbinit user/usys.S user/initcode.out user/initcode.bin user/initcode.txt \
-	mkfs/mkfs fs.img
+	mkfs/mkfs fs.img $(UPROGS)
 
 # try to generate a unique GDB port
 GDBPORT = $(shell expr `id -u` % 5000 + 25000)

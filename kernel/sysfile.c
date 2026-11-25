@@ -63,3 +63,33 @@ sys_write(void)
     return blocktest();
   return 0;
 }
+
+uint64
+sys_exec(void)
+{
+  char path[MAXPATH], *argv[MAXARG];
+  int i, ret = -1;
+  uint64 uargv, uarg;
+
+  argaddr(1, &uargv);
+  if(argstr(0, path, MAXPATH) < 0)
+    return -1;
+  memset(argv, 0, sizeof(argv));
+
+  // exec 可能替换用户页表，先把参数字符串复制到内核页。
+  for(i = 0; i < NELEM(argv); i++){
+    if(fetchaddr(uargv + sizeof(uint64)*i, &uarg) < 0)
+      break;
+    if(uarg == 0){
+      ret = exec(path, argv);
+      break;
+    }
+    argv[i] = kalloc();
+    if(argv[i] == 0 || fetchstr(uarg, argv[i], PGSIZE) < 0)
+      break;
+  }
+
+  for(i = 0; i < NELEM(argv) && argv[i] != 0; i++)
+    kfree(argv[i]);
+  return ret;
+}
