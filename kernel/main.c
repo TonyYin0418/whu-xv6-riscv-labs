@@ -22,6 +22,8 @@ main()
     trapinithart();  // install kernel trap vector
     plicinit();      // set up interrupt controller
     plicinithart();  // ask PLIC for device interrupts
+    binit();         // buffer cache
+    virtio_disk_init(); // emulated hard disk
     userinit();      // first user process
     // 启动屏障：CPU0 先发布共享初始化结果，其它 CPU 等待后再使用；
     // volatile 防止等待循环被优化，两侧内存屏障保证访问顺序。

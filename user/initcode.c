@@ -251,6 +251,7 @@ main(void)
   // 子进程 1 一直占用 CPU，用来验证定时器抢占和 kill。
   to_be_killed = fork();
   if(to_be_killed == 0){
+    write(3, 0, 0);  // 触发内核的盘块读写测试。
     for(;;)
       ;
   }

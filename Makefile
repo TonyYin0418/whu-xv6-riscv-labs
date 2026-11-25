@@ -20,7 +20,10 @@ OBJS = \
   $K/syscall.o \
   $K/sysproc.o \
   $K/sysfile.o \
-  $K/console.o
+  $K/console.o \
+  $K/bio.o \
+  $K/sleeplock.o \
+  $K/virtio_disk.o
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin
@@ -82,10 +85,19 @@ $K/kernel: $(OBJS) $K/kernel.ld
 
 -include kernel/*.d
 
+mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h $K/stat.h $K/types.h
+	$(CC_FOR_BUILD) -Werror -Wall -I. -o $@ $<
+
+CC_FOR_BUILD ?= cc
+
+fs.img: mkfs/mkfs README
+	mkfs/mkfs $@ README
+
 clean:
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
-	$K/kernel .gdbinit user/usys.S user/initcode.out user/initcode.bin user/initcode.txt
+	$K/kernel .gdbinit user/usys.S user/initcode.out user/initcode.bin user/initcode.txt \
+	mkfs/mkfs fs.img
 
 # try to generate a unique GDB port
 GDBPORT = $(shell expr `id -u` % 5000 + 25000)
@@ -98,14 +110,17 @@ CPUS := 3
 endif
 
 QEMUOPTS = -machine virt -bios none -kernel $K/kernel -m 128M -smp $(CPUS) -nographic
+QEMUOPTS += -global virtio-mmio.force-legacy=false
+QEMUOPTS += -drive file=fs.img,if=none,format=raw,id=x0
+QEMUOPTS += -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
 
-qemu: check-qemu-version $K/kernel
+qemu: check-qemu-version $K/kernel fs.img
 	$(QEMU) $(QEMUOPTS)
 
 .gdbinit: .gdbinit.tmpl-riscv
 	sed "s/:1234/:$(GDBPORT)/" < $^ > $@
 
-qemu-gdb: $K/kernel .gdbinit
+qemu-gdb: $K/kernel .gdbinit fs.img
 	@echo "*** Now run 'gdb' in another window." 1>&2
 	$(QEMU) $(QEMUOPTS) -S $(QEMUGDB)
 

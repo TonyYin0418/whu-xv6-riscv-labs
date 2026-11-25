@@ -14,7 +14,7 @@ extern char etext[];  // kernel.ld sets this to end of kernel code.
 extern char trampoline[]; // trampoline.S
 
 // Make a direct-map page table for the kernel.
-// 串口、PLIC 和内核映像使用直接映射，跳板和进程内核栈映射到高地址。
+// 外设寄存器和内核映像使用直接映射，跳板和进程内核栈映射到高地址。
 pagetable_t
 kvmmake(void)
 {
@@ -25,6 +25,9 @@ kvmmake(void)
 
   // uart registers
   kvmmap(kpgtbl, UART0, UART0, PGSIZE, PTE_R | PTE_W);
+
+  // virtio mmio disk interface
+  kvmmap(kpgtbl, VIRTIO0, VIRTIO0, PGSIZE, PTE_R | PTE_W);
 
   // PLIC
   kvmmap(kpgtbl, PLIC, PLIC, 0x4000000, PTE_R | PTE_W);
