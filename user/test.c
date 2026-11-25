@@ -47,6 +47,5 @@ main(void)
   while((pid = wait(&status)) >= 0)
     printf("wait: pid %d, status %d\n", pid, status);
 
-  for(;;)
-    ;
+  exit(0);
 }

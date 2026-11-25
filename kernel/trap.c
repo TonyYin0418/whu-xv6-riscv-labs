@@ -167,8 +167,6 @@ clockintr()
   if(cpuid() == 0){
     acquire(&tickslock);
     ticks++;
-    if(ticks % 30 == 0)  // 每 30 次中断（约 3 秒）输出一个 T
-      printf("T");
     wakeup(&ticks);
     release(&tickslock);
   }

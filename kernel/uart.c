@@ -183,7 +183,7 @@ uartintr(void)
     int c = uartgetc();
     if(c == -1)
       break;
-    uartputc_sync(c);  // 没有 console 输入缓冲，收到的字符直接回显
+    consoleintr(c);
   }
 
   // send buffered characters.

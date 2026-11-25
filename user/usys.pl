@@ -25,3 +25,5 @@ entry("sleep");
 entry("uptime");
 entry("write");
 entry("exec");
+entry("read");
+entry("chdir");

@@ -11,7 +11,7 @@ void
 main()
 {
   if(cpuid() == 0){
-    uartinit();
+    consoleinit();
     printfinit();
     kinit();         // physical page allocator
     kvminit();       // create kernel page table

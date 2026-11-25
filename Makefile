@@ -82,12 +82,18 @@ endif
 
 LDFLAGS = -z max-page-size=4096
 
-$K/kernel: $(OBJS) $K/kernel.ld
+$K/kernel: $(OBJS) $K/kernel.ld $U/initcode
 	$(LD) $(LDFLAGS) -T $K/kernel.ld -o $K/kernel $(OBJS)
 	$(OBJDUMP) -S $K/kernel > $K/kernel.asm
 	$(OBJDUMP) -t $K/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $K/kernel.sym
 
-ULIB = $U/usys.o $U/printf.o $U/umalloc.o
+$U/initcode: $U/initcode.S $K/syscall.h
+	$(CC) $(CFLAGS) -march=rv64g -nostdinc -Ikernel -c $< -o $U/initcode.o
+	$(LD) $(LDFLAGS) -N -e start -Ttext 0 -o $U/initcode.out $U/initcode.o
+	$(OBJCOPY) -S -O binary $U/initcode.out $@
+	$(OBJDUMP) -S $U/initcode.o > $U/initcode.asm
+
+ULIB = $U/ulib.o $U/usys.o $U/printf.o $U/umalloc.o
 
 _%: %.o $(ULIB) $U/user.ld
 	$(LD) $(LDFLAGS) -T $U/user.ld -o $@ $< $(ULIB)
@@ -102,7 +108,7 @@ $U/usys.o: $U/usys.S
 
 .PRECIOUS: %.o
 
-UPROGS = $U/_execchild1 $U/_execchild2
+UPROGS = $U/_init $U/_sh $U/_test $U/_execchild1 $U/_execchild2
 
 -include kernel/*.d $(ULIB:.o=.d) $(patsubst $U/_%,$U/%.d,$(UPROGS))
 
@@ -117,7 +123,7 @@ fs.img: mkfs/mkfs README $(UPROGS)
 clean:
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
-	$K/kernel .gdbinit user/usys.S user/initcode.out user/initcode.bin user/initcode.txt \
+	$K/kernel .gdbinit $U/usys.S $U/initcode $U/initcode.out \
 	mkfs/mkfs fs.img $(UPROGS)
 
 # try to generate a unique GDB port

@@ -3,9 +3,12 @@
 #include "riscv.h"
 #include "defs.h"
 #include "spinlock.h"
+#include "proc.h"
 #include "sleeplock.h"
 #include "fs.h"
 #include "buf.h"
+#include "file.h"
+#include "stat.h"
 
 static int
 blocktest(void)
@@ -43,6 +46,20 @@ blocktest(void)
   printf("README (modified):\n%s\n\n", (char *)b->data);
   brelse(b);
   return 0;
+}
+
+uint64
+sys_read(void)
+{
+  uint64 dst;
+  int n;
+
+  // 控制台直接提供输入，用户进程无需先打开设备。
+  argaddr(1, &dst);
+  argint(2, &n);
+  if(n < 0)
+    return -1;
+  return consoleread(1, dst, n);
 }
 
 uint64
@@ -92,4 +109,29 @@ sys_exec(void)
   for(i = 0; i < NELEM(argv) && argv[i] != 0; i++)
     kfree(argv[i]);
   return ret;
+}
+
+uint64
+sys_chdir(void)
+{
+  char path[MAXPATH];
+  struct inode *ip;
+  struct proc *p = myproc();
+
+  begin_op();
+  if(argstr(0, path, MAXPATH) < 0 || (ip = namei(path)) == 0){
+    end_op();
+    return -1;
+  }
+  ilock(ip);
+  if(ip->type != T_DIR){
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+  iunlock(ip);
+  iput(p->cwd);
+  end_op();
+  p->cwd = ip;
+  return 0;
 }
