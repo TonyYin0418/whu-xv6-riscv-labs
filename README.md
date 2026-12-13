@@ -2,9 +2,15 @@
 
 武汉大学计算机学院 2026–2027 学年第一学期操作系统实验记录，面向 2024 级雷军班。课程以 MIT PDOS 的 [xv6-riscv](https://github.com/mit-pdos/xv6-riscv) 教学内核为基础，包含希冀平台功能扩展和 xv6 九阶段裁剪与拼接。实验要求见[课程设计任务书](课程设计任务书.pdf)。
 
+## 实验报告
+
+[签名版 PDF](report/2024302131025-尹玉文东.pdf) · [可编辑的 Word 报告](report/2024302131025-尹玉文东.docx) · [报告书写规范](report/操作系统实验报告书写规范.doc) · [封面模板](report/操作系统实验报告封面.docx)
+
+报告记录了构建环境、实验设计、关键代码与 QEMU 验证结果。
+
 ## 希冀平台实验
 
-Lab1–Lab2 涵盖基础用户工具与系统调用。Lab3–Lab10 各有独立分支，包含实现和实验说明。切换到对应分支启动 xv6，再在 xv6 shell 中运行下列测试。
+Lab1–Lab2 涵盖基础用户工具与系统调用。Lab3–Lab10 各有独立分支。切换到对应分支启动 xv6，再在 xv6 shell 中运行下列测试。
 
 | 分支 | 实验主题 | 本地测试入口 |
 | --- | --- | --- |
@@ -13,7 +19,7 @@ Lab1–Lab2 涵盖基础用户工具与系统调用。Lab3–Lab10 各有独立�
 | [`lab5`](https://github.com/TonyYin0418/whu-xv6-riscv-labs/tree/lab5) | 大文件与符号链接 | `bigfile`、`symlinktest`、`usertests` |
 | [`lab6`](https://github.com/TonyYin0418/whu-xv6-riscv-labs/tree/lab6) | 文件内存映射与共享写回 | `mmaptest`、`usertests` |
 | [`lab7`](https://github.com/TonyYin0418/whu-xv6-riscv-labs/tree/lab7) | 每 CPU 空闲页链表与分桶块缓存 | `kalloctest`、`bcachetest`、`usertests` |
-| [`lab8`](https://github.com/TonyYin0418/whu-xv6-riscv-labs/tree/lab8) | E1000 驱动与 UDP 套接字 | 宿主机运行 `make server`（需 Python 2），xv6 中运行 `nettests` |
+| [`lab8`](https://github.com/TonyYin0418/whu-xv6-riscv-labs/tree/lab8) | E1000 驱动与 UDP 套接字 | 在宿主机另开终端运行 `make server`（需 Python 2）并保持运行，再在 xv6 中执行 `nettests` |
 | [`lab9`](https://github.com/TonyYin0418/whu-xv6-riscv-labs/tree/lab9) | 简易 shell `nsh` | `testsh nsh` |
 | [`lab10`](https://github.com/TonyYin0418/whu-xv6-riscv-labs/tree/lab10) | 用户态线程与定时闹钟 | `uthread`、`alarmtest`、`usertests` |
 
@@ -66,7 +72,3 @@ make qemu CPUS=3 QEMU='qemu-system-riscv64 -snapshot'
 ```
 
 退出 QEMU 时先按 `Ctrl-A`，再按 `X`。本地测试用于开发与复现，课程实验的提交和评分以希冀平台为准。
-
-## 实验报告
-
-[报告目录](report/)包含[签名版 PDF](report/2024302131025-尹玉文东.pdf)、[可编辑的 Word 报告](report/2024302131025-尹玉文东.docx)、[报告书写规范](report/操作系统实验报告书写规范.doc)和[封面模板](report/操作系统实验报告封面.docx)。报告记录了构建环境、实验设计、关键代码与 QEMU 验证结果。
