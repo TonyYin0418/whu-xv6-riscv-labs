@@ -69,4 +69,4 @@ make qemu CPUS=3 QEMU='qemu-system-riscv64 -snapshot'
 
 ## 实验报告
 
-[报告目录](report/)包含[可编辑的 Word 报告](report/2024302131025-尹玉文东.docx)、[报告书写规范](report/操作系统实验报告书写规范.doc)和[封面模板](report/操作系统实验报告封面.docx)。报告记录了构建环境、实验设计、关键代码与 QEMU 验证结果。
+[报告目录](report/)包含[签名版 PDF](report/2024302131025-尹玉文东.pdf)、[可编辑的 Word 报告](report/2024302131025-尹玉文东.docx)、[报告书写规范](report/操作系统实验报告书写规范.doc)和[封面模板](report/操作系统实验报告封面.docx)。报告记录了构建环境、实验设计、关键代码与 QEMU 验证结果。
